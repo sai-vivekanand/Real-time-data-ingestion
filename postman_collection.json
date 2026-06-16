@@ -1,0 +1,172 @@
+{
+  "info": {
+    "name": "REST API Demo 2",
+    "description": "REST API with Google OAuth and PATCH operations",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "oauth2",
+    "oauth2": [
+      {
+        "key": "grant_type",
+        "value": "authorization_code",
+        "type": "string"
+      },
+      {
+        "key": "callback_url",
+        "value": "https://oauth.pstmn.io/v1/callback",
+        "type": "string"
+      },
+      {
+        "key": "auth_url",
+        "value": "https://accounts.google.com/o/oauth2/v2/auth",
+        "type": "string"
+      },
+      {
+        "key": "access_token_url",
+        "value": "https://oauth2.googleapis.com/token",
+        "type": "string"
+      },
+      {
+        "key": "client_id",
+        "value": "YOUR_GOOGLE_CLIENT_ID",
+        "type": "string"
+      },
+      {
+        "key": "client_secret",
+        "value": "YOUR_GOOGLE_CLIENT_SECRET",
+        "type": "string"
+      },
+      {
+        "key": "scope",
+        "value": "openid email profile",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "Create Plan",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"planCostShares\": {\n    \"deductible\": 2000,\n    \"_org\": \"example.com\",\n    \"copay\": 23,\n    \"objectId\": \"1234vxc2324sdf-501\",\n    \"objectType\": \"membercostshare\"\n  },\n  \"linkedPlanServices\": [],\n  \"_org\": \"example.com\",\n  \"objectId\": \"12xvxc345ssdsds-508\",\n  \"objectType\": \"plan\",\n  \"planType\": \"inNetwork\",\n  \"creationDate\": \"12-12-2023\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/v1/plans",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "v1", "plans"]
+        }
+      }
+    },
+    {
+      "name": "Get Plan",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/v1/plans/12xvxc345ssdsds-508",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "v1", "plans", "12xvxc345ssdsds-508"]
+        }
+      }
+    },
+    {
+      "name": "Get Plan with If-None-Match",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "If-None-Match",
+            "value": "{{etag}}"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/api/v1/plans/12xvxc345ssdsds-508",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "v1", "plans", "12xvxc345ssdsds-508"]
+        }
+      }
+    },
+    {
+      "name": "PATCH Plan",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{etag}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"objectId\": \"12xvxc345ssdsds-508A\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/v1/plans/12xvxc345ssdsds-508",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "v1", "plans", "12xvxc345ssdsds-508"]
+        }
+      }
+    },
+    {
+      "name": "Delete Plan",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "If-Match",
+            "value": "{{etag}}"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/api/v1/plans/12xvxc345ssdsds-508",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "v1", "plans", "12xvxc345ssdsds-508"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "etag",
+      "value": "",
+      "type": "string"
+    }
+  ]
+} 

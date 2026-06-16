@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+  # Redis for key-value storage
+  redis:
+    image: redis:7-alpine
+    container_name: demo3-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - demo3-network
+
+  # RabbitMQ for queuing
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: demo3-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=admin123
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - demo3-network
+
+  # Elasticsearch for search and parent-child indexing
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: demo3-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - demo3-network
+
+  # Kibana for Elasticsearch management (optional)
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    container_name: demo3-kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+    networks:
+      - demo3-network
+
+  # Node.js Application
+  app:
+    build: .
+    container_name: demo3-app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - REDIS_URL=redis://redis:6379
+      - RABBITMQ_URL=amqp://admin:admin123@rabbitmq:5672
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+    depends_on:
+      - redis
+      - rabbitmq
+      - elasticsearch
+    volumes:
+      - .:/app
+      - /app/node_modules
+    networks:
+      - demo3-network
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+  rabbitmq_data:
+  elasticsearch_data:
+
+networks:
+  demo3-network:
+    driver: bridge 
